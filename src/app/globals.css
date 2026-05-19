@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-feature-settings: "liga" 1, "kern" 1;
+}
+
+.prose-toolkit {
+  @apply max-w-none text-ink;
+}
+
+.prose-toolkit h2 {
+  @apply mt-8 text-lg font-semibold text-ink;
+}
+
+.prose-toolkit ul {
+  @apply my-4 list-disc space-y-2 pl-5;
+}
+
+.prose-toolkit ol {
+  @apply my-4 list-decimal space-y-2 pl-5;
+}
+
+.prose-toolkit p {
+  @apply my-3 leading-relaxed text-ink/90;
+}
+
+.prose-toolkit strong {
+  @apply font-semibold text-ink;
+}
+
+.prose-toolkit code {
+  @apply rounded bg-surface px-1 py-0.5 font-mono text-sm text-ink;
+}

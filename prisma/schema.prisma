@@ -1,0 +1,128 @@
+// Prisma schema — SQLite for a portable single-file database suitable for small deployments.
+// Run: npx prisma db push && npm run db:seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Client-generated id stored in localStorage — no password auth required for the toolkit MVP.
+model Organization {
+  id         String   @id @default(cuid())
+  externalId String   @unique
+  name       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  checklistCompletions ChecklistCompletion[]
+  assessmentResults    AssessmentResult[]
+}
+
+model ChecklistCategory {
+  id    String          @id @default(cuid())
+  name  String
+  slug  String          @unique
+  order Int             @default(0)
+  items ChecklistItem[]
+}
+
+model ChecklistItem {
+  id          String            @id @default(cuid())
+  categoryId  String
+  category    ChecklistCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  rationale   String?
+  order       Int               @default(0)
+
+  completions ChecklistCompletion[]
+
+  @@index([categoryId])
+}
+
+model ChecklistCompletion {
+  id             String   @id @default(cuid())
+  organizationId String
+  itemId         String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  item           ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  completed      Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, itemId])
+  @@index([organizationId])
+}
+
+model Resource {
+  id       String @id @default(cuid())
+  title    String
+  slug     String @unique
+  category String
+  excerpt  String
+  body     String // Markdown
+  order    Int    @default(0)
+}
+
+model AssessmentQuestion {
+  id       String @id @default(cuid())
+  prompt   String
+  category String
+  order    Int    @default(0)
+  answers  AssessmentAnswer[]
+}
+
+model AssessmentAnswer {
+  id         String @id @default(cuid())
+  questionId String
+  question   AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String
+  score      Int // 0 = gap, 3 = strong
+  order      Int @default(0)
+
+  @@index([questionId])
+}
+
+model AssessmentResult {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  totalScore     Int
+  maxScore       Int
+  band           String // e.g. "Establishing", "Maturing"
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+}
+
+model PlaybookSection {
+  id    String         @id @default(cuid())
+  title String
+  order Int            @default(0)
+  steps PlaybookStep[]
+}
+
+model PlaybookStep {
+  id        String          @id @default(cuid())
+  sectionId String
+  section   PlaybookSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  title     String
+  detail    String
+  template  String? // Optional copy-paste block
+  order     Int             @default(0)
+
+  @@index([sectionId])
+}
+
+model DueDiligenceItem {
+  id          String @id @default(cuid())
+  area        String
+  item        String
+  evidenceTip String?
+  order       Int    @default(0)
+
+  @@index([area])
+}
